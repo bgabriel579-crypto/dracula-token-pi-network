@@ -1,0 +1,18 @@
+# Pi Network Token Configuration File
+# Place this file at: https://yourdomain.com/.well-known/pi.toml
+
+# Replace the values below with your actual token information
+[[CURRENCIES]]
+code="DRACULA"
+issuer="GC3E4SQ5EJKLLQ5Q3SNLAFND45OSACSWGR4BTM67WTODT674SZVKFLFT"
+name="DRACULA TOKEN"
+desc="🧛‍♂️ Dracula - The Vampire Count from Transylvania!"
+image="https://draculatokens.com/token-image.png"
+
+# If you have multiple tokens from the same issuer, add additional sections:
+# [[CURRENCIES]]
+# code="AnotherToken"
+# issuer="GCNCQ6RRVEERQXWGKB3XMRK6VGJRIHGT5UTDAAU6QEU5NL2AHFOJDYLC"
+# name="Another Token Name"
+# desc="Description of another token"
+# image="https://yourdomain.com/another-token-image.png"

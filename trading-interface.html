@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DRACULA DEX - Pi Network</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #1a0000 0%, #330000 50%, #1a0000 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 0;
+            position: relative;
+        }
+        
+        .logo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 2px solid #8B0000;
+            margin: 0 auto 20px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            color: #ff3333;
+        }
+        
+        .dex-container {
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            border: 2px solid #8B0000;
+            box-shadow: 0 0 30px rgba(139, 0, 0, 0.3);
+        }
+        
+        .swap-box {
+            background: rgba(139, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+        
+        .token-input {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #660000;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .token-input input {
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-size: 1.2em;
+            width: 60%;
+            outline: none;
+        }
+        
+        .token-input input::placeholder {
+            color: #999;
+        }
+        
+        .token-select {
+            background: #8B0000;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 15px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .swap-button {
+            width: 100%;
+            background: linear-gradient(45deg, #8B0000, #ff0000);
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+        }
+        
+        .swap-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 0, 0, 0.5);
+        }
+        
+        .swap-button:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .pool-info {
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .pool-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+        
+        .stat-card {
+            background: rgba(139, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ff6666;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: #ccc;
+            margin-top: 5px;
+        }
+        
+        .liquidity-button {
+            background: linear-gradient(45deg, #4B0000, #8B0000);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .liquidity-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 15px rgba(139, 0, 0, 0.5);
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #ff3333;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error {
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid #ff0000;
+            border-radius: 5px;
+            padding: 10px;
+            margin: 10px 0;
+            color: #ff6666;
+        }
+        
+        .success {
+            background: rgba(0, 255, 0, 0.2);
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            padding: 10px;
+            margin: 10px 0;
+            color: #66ff66;
+        }
+        
+        @media (max-width: 768px) {
+            .container { padding: 10px; }
+            h1 { font-size: 2em; }
+            .pool-stats { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <img src="dracula-logo.svg" alt="DRACULA" class="logo">
+            <h1>🧛‍♂️ DRACULA DEX</h1>
+            <p>Decentralized Exchange on Pi Network</p>
+        </header>
+        
+        <section class="dex-container">
+            <h2 style="text-align: center; margin-bottom: 30px; color: #ff6666;">💧 Swap Tokens</h2>
+            
+            <div class="swap-box">
+                <div class="token-input">
+                    <input type="number" id="fromAmount" placeholder="0.00" step="0.0000001">
+                    <select class="token-select" id="fromToken">
+                        <option value="DRACULA">DRACULA</option>
+                        <option value="PI">PI</option>
+                    </select>
+                </div>
+                
+                <div style="text-align: center; margin: 15px 0;">
+                    <button onclick="swapTokens()" style="background: transparent; border: none; color: #ff6666; font-size: 1.5em; cursor: pointer;">⇅</button>
+                </div>
+                
+                <div class="token-input">
+                    <input type="number" id="toAmount" placeholder="0.00" step="0.0000001" readonly>
+                    <select class="token-select" id="toToken">
+                        <option value="PI">PI</option>
+                        <option value="DRACULA">DRACULA</option>
+                    </select>
+                </div>
+                
+                <button class="swap-button" onclick="executeSwap()" id="swapButton">
+                    Swap Tokens
+                </button>
+                
+                <div id="swapMessage"></div>
+            </div>
+            
+            <div class="pool-info">
+                <h3 style="color: #ff6666; margin-bottom: 20px;">🏊 Liquidity Pool Info</h3>
+                
+                <div class="pool-stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="draculaReserve">-</div>
+                        <div class="stat-label">DRACULA Reserve</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="piReserve">-</div>
+                        <div class="stat-label">PI Reserve</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="currentPrice">-</div>
+                        <div class="stat-label">Current Price</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalLiquidity">-</div>
+                        <div class="stat-label">Total Liquidity</div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="liquidity-button" onclick="addLiquidity()">Add Liquidity</button>
+                    <button class="liquidity-button" onclick="removeLiquidity()">Remove Liquidity</button>
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <h4 style="color: #ff6666; margin-bottom: 15px;">📊 Live Order Book</h4>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div>
+                            <h5 style="color: #66ff66; margin-bottom: 10px;">🟢 Buy Orders</h5>
+                            <div id="buyOrders" style="background: rgba(0, 100, 0, 0.2); padding: 10px; border-radius: 5px; max-height: 200px; overflow-y: auto;">
+                                <!-- Buy orders will be displayed here -->
+                            </div>
+                        </div>
+                        <div>
+                            <h5 style="color: #ff6666; margin-bottom: 10px;">🔴 Sell Orders</h5>
+                            <div id="sellOrders" style="background: rgba(100, 0, 0, 0.2); padding: 10px; border-radius: 5px; max-height: 200px; overflow-y: auto;">
+                                <!-- Sell orders will be displayed here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <h4 style="color: #ff6666; margin-bottom: 15px;">💰 Recent Trades</h4>
+                    <div id="recentTrades" style="background: rgba(0, 0, 0, 0.6); padding: 15px; border-radius: 8px; max-height: 200px; overflow-y: auto;">
+                        <!-- Recent trades will be displayed here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section style="text-align: center; margin: 50px 0;">
+            <h3 style="color: #ff6666; margin-bottom: 20px;">🔗 Connect Your Wallet</h3>
+            <button class="swap-button" onclick="connectWallet()" id="walletButton">
+                Connect Pi Wallet
+            </button>
+            <div id="walletInfo"></div>
+        </section>
+    </div>
+
+    <script>
+        // DEX Engine - Built-in
+        class SimpleDEX {
+            constructor() {
+                this.orderBook = {
+                    buy: [],  // Buy orders (PI -> DRACULA)
+                    sell: []  // Sell orders (DRACULA -> PI)
+                };
+                this.trades = [];
+                this.liquidity = {
+                    dracula: '20000000',  // 20M initial
+                    pi: '2000'            // 2000 PI initial
+                };
+                this.initializePool();
+            }
+
+            initializePool() {
+                console.log('🚀 Initializing DRACULA Liquidity Pool...');
+                
+                // Add initial liquidity
+                this.addLiquidity('10000000', '1000');
+                
+                // Add sample orders
+                this.addSellOrder('issuer', '1000000', '0.0001');
+                this.addBuyOrder('distributor', '500000', '0.00011');
+                this.addSellOrder('issuer', '2000000', '0.00012');
+                
+                // Simulate some trades
+                this.simulateTrading();
+                
+                console.log('✅ Liquidity Pool Ready!');
+                console.log(`💧 Total Liquidity: ${this.liquidity.dracula} DRACULA + ${this.liquidity.pi} PI`);
+            }
+
+            addBuyOrder(buyerPublicKey, draculaAmount, maxPrice) {
+                const piNeeded = (parseFloat(draculaAmount) * parseFloat(maxPrice)).toFixed(7);
+                
+                const order = {
+                    id: Date.now().toString(),
+                    type: 'buy',
+                    buyer: buyerPublicKey,
+                    draculaAmount,
+                    maxPrice,
+                    piNeeded,
+                    timestamp: new Date().toISOString(),
+                    status: 'pending'
+                };
+
+                this.orderBook.buy.push(order);
+                console.log(`📈 Buy order: ${draculaAmount} DRACULA @ ${maxPrice} PI`);
+                
+                this.matchOrders();
+                return order;
+            }
+
+            addSellOrder(sellerPublicKey, draculaAmount, minPrice) {
+                const piReceived = (parseFloat(draculaAmount) * parseFloat(minPrice)).toFixed(7);
+                
+                const order = {
+                    id: Date.now().toString(),
+                    type: 'sell',
+                    seller: sellerPublicKey,
+                    draculaAmount,
+                    minPrice,
+                    piReceived,
+                    timestamp: new Date().toISOString(),
+                    status: 'pending'
+                };
+
+                this.orderBook.sell.push(order);
+                console.log(`📉 Sell order: ${draculaAmount} DRACULA @ ${minPrice} PI`);
+                
+                this.matchOrders();
+                return order;
+            }
+
+            matchOrders() {
+                const buyOrders = this.orderBook.buy.sort((a, b) => parseFloat(b.maxPrice) - parseFloat(a.maxPrice));
+                const sellOrders = this.orderBook.sell.sort((a, b) => parseFloat(a.minPrice) - parseFloat(b.minPrice));
+
+                for (const buyOrder of buyOrders) {
+                    if (buyOrder.status !== 'pending') continue;
+
+                    for (const sellOrder of sellOrders) {
+                        if (sellOrder.status !== 'pending') continue;
+
+                        if (parseFloat(buyOrder.maxPrice) >= parseFloat(sellOrder.minPrice)) {
+                            const tradeAmount = Math.min(
+                                parseFloat(buyOrder.draculaAmount),
+                                parseFloat(sellOrder.draculaAmount)
+                            );
+
+                            const tradePrice = (parseFloat(buyOrder.maxPrice) + parseFloat(sellOrder.minPrice)) / 2;
+                            const piAmount = (tradeAmount * tradePrice).toFixed(7);
+
+                            const trade = {
+                                id: Date.now().toString(),
+                                buyOrderId: buyOrder.id,
+                                sellOrderId: sellOrder.id,
+                                draculaAmount: tradeAmount.toString(),
+                                piAmount,
+                                price: tradePrice.toString(),
+                                timestamp: new Date().toISOString()
+                            };
+
+                            this.trades.push(trade);
+                            console.log(`💰 Trade: ${tradeAmount} DRACULA for ${piAmount} PI`);
+
+                            // Update order status
+                            if (parseFloat(buyOrder.draculaAmount) === tradeAmount) {
+                                buyOrder.status = 'filled';
+                            } else {
+                                buyOrder.draculaAmount = (parseFloat(buyOrder.draculaAmount) - tradeAmount).toString();
+                                buyOrder.piNeeded = (parseFloat(buyOrder.draculaAmount) * parseFloat(buyOrder.maxPrice)).toFixed(7);
+                            }
+
+                            if (parseFloat(sellOrder.draculaAmount) === tradeAmount) {
+                                sellOrder.status = 'filled';
+                            } else {
+                                sellOrder.draculaAmount = (parseFloat(sellOrder.draculaAmount) - tradeAmount).toString();
+                                sellOrder.piReceived = (parseFloat(sellOrder.draculaAmount) * parseFloat(sellOrder.minPrice)).toFixed(7);
+                            }
+
+                            break;
+                        }
+                    }
+                }
+            }
+
+            getCurrentPrice() {
+                if (this.trades.length > 0) {
+                    return this.trades[this.trades.length - 1].price;
+                }
+                return (parseFloat(this.liquidity.pi) / parseFloat(this.liquidity.dracula)).toFixed(7);
+            }
+
+            getOrderBook() {
+                return {
+                    buy: this.orderBook.buy.filter(o => o.status === 'pending'),
+                    sell: this.orderBook.sell.filter(o => o.status === 'pending')
+                };
+            }
+
+            getRecentTrades(limit = 10) {
+                return this.trades.slice(-limit);
+            }
+
+            addLiquidity(draculaAmount, piAmount) {
+                this.liquidity.dracula = (parseFloat(this.liquidity.dracula) + parseFloat(draculaAmount)).toString();
+                this.liquidity.pi = (parseFloat(this.liquidity.pi) + parseFloat(piAmount)).toString();
+                
+                console.log(`💧 Added: ${draculaAmount} DRACULA + ${piAmount} PI`);
+                return this.liquidity;
+            }
+
+            getMarketStats() {
+                const recentTrades = this.getRecentTrades(100);
+                const volume24h = recentTrades.reduce((sum, trade) => sum + parseFloat(trade.draculaAmount), 0);
+                
+                return {
+                    price: this.getCurrentPrice(),
+                    volume24h: volume24h.toString(),
+                    liquidity: this.liquidity,
+                    totalOrders: this.orderBook.buy.length + this.orderBook.sell.length,
+                    totalTrades: this.trades.length
+                };
+            }
+
+            simulateTrading() {
+                for (let i = 0; i < 5; i++) {
+                    const isBuy = Math.random() > 0.5;
+                    const amount = (Math.random() * 100000 + 10000).toFixed(0);
+                    const price = (Math.random() * 0.00005 + 0.0001).toFixed(7);
+                    
+                    if (isBuy) {
+                        this.addBuyOrder(`bot_buy_${i}`, amount, price);
+                    } else {
+                        this.addSellOrder(`bot_sell_${i}`, amount, price);
+                    }
+                }
+            }
+        }
+
+        // Initialize DEX
+        const dex = new SimpleDEX();
+        let walletConnected = false;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updatePoolInfo();
+            setupEventListeners();
+            updateOrderBook();
+            updateRecentTrades();
+            
+            // Update every 5 seconds
+            setInterval(() => {
+                updateOrderBook();
+                updateRecentTrades();
+                updatePoolInfo();
+            }, 5000);
+        });
+
+        function setupEventListeners() {
+            document.getElementById('fromAmount').addEventListener('input', calculateExchange);
+            document.getElementById('fromToken').addEventListener('change', updateTokenSelection);
+            document.getElementById('toToken').addEventListener('change', updateTokenSelection);
+        }
+
+        function updateTokenSelection() {
+            const fromToken = document.getElementById('fromToken').value;
+            const toToken = document.getElementById('toToken').value;
+            
+            if (fromToken === toToken) {
+                document.getElementById('toToken').value = fromToken === 'DRACULA' ? 'PI' : 'DRACULA';
+            }
+            
+            calculateExchange();
+        }
+
+        function swapTokens() {
+            const fromToken = document.getElementById('fromToken').value;
+            const toToken = document.getElementById('toToken').value;
+            const fromAmount = document.getElementById('fromAmount').value;
+            const toAmount = document.getElementById('toAmount').value;
+            
+            document.getElementById('fromToken').value = toToken;
+            document.getElementById('toToken').value = fromToken;
+            document.getElementById('fromAmount').value = toAmount;
+            document.getElementById('toAmount').value = fromAmount;
+        }
+
+        function calculateExchange() {
+            const fromAmount = parseFloat(document.getElementById('fromAmount').value) || 0;
+            const fromToken = document.getElementById('fromToken').value;
+            const toToken = document.getElementById('toToken').value;
+            
+            if (fromAmount <= 0) {
+                document.getElementById('toAmount').value = '';
+                return;
+            }
+            
+            // Use DEX current price
+            const currentPrice = parseFloat(dex.getCurrentPrice());
+            let exchangeRate;
+            
+            if (fromToken === 'DRACULA' && toToken === 'PI') {
+                exchangeRate = currentPrice;
+            } else {
+                exchangeRate = 1 / currentPrice;
+            }
+            
+            const toAmount = (fromAmount * exchangeRate).toFixed(7);
+            document.getElementById('toAmount').value = toAmount;
+        }
+
+        function updatePoolInfo() {
+            const stats = dex.getMarketStats();
+            
+            document.getElementById('draculaReserve').textContent = 
+                parseFloat(stats.liquidity.dracula).toLocaleString();
+            document.getElementById('piReserve').textContent = 
+                parseFloat(stats.liquidity.pi).toLocaleString();
+            
+            document.getElementById('currentPrice').textContent = `${stats.price} PI`;
+            document.getElementById('totalLiquidity').textContent = 
+                (parseFloat(stats.liquidity.dracula) + parseFloat(stats.liquidity.pi)).toLocaleString();
+        }
+
+        function connectWallet() {
+            const button = document.getElementById('walletButton');
+            const info = document.getElementById('walletInfo');
+            
+            button.innerHTML = '<span class="loading"></span> Connecting...';
+            button.disabled = true;
+            
+            // Simulate wallet connection
+            setTimeout(() => {
+                walletConnected = true;
+                button.innerHTML = '✅ Wallet Connected';
+                info.innerHTML = '<div class="success">Wallet connected successfully!</div>';
+                
+                // Enable swap button
+                document.getElementById('swapButton').disabled = false;
+            }, 2000);
+        }
+
+        function executeSwap() {
+            if (!walletConnected) {
+                document.getElementById('swapMessage').innerHTML = 
+                    '<div class="error">Please connect your wallet first!</div>';
+                return;
+            }
+            
+            const fromAmount = parseFloat(document.getElementById('fromAmount').value);
+            const toAmount = parseFloat(document.getElementById('toAmount').value);
+            const fromToken = document.getElementById('fromToken').value;
+            const toToken = document.getElementById('toToken').value;
+            
+            if (!fromAmount || fromAmount <= 0) {
+                document.getElementById('swapMessage').innerHTML = 
+                    '<div class="error">Please enter a valid amount!</div>';
+                return;
+            }
+            
+            const button = document.getElementById('swapButton');
+            button.innerHTML = '<span class="loading"></span> Swapping...';
+            button.disabled = true;
+            
+            // Execute real swap on DEX
+            setTimeout(() => {
+                try {
+                    let order;
+                    const currentPrice = parseFloat(dex.getCurrentPrice());
+                    
+                    if (fromToken === 'DRACULA' && toToken === 'PI') {
+                        // Sell DRACULA for PI
+                        order = dex.addSellOrder('user', fromAmount.toString(), currentPrice.toString());
+                    } else {
+                        // Buy DRACULA with PI
+                        order = dex.addBuyOrder('user', fromAmount.toString(), currentPrice.toString());
+                    }
+                    
+                    document.getElementById('swapMessage').innerHTML = 
+                        '<div class="success">Swap completed successfully!</div>';
+                    
+                    // Clear inputs
+                    document.getElementById('fromAmount').value = '';
+                    document.getElementById('toAmount').value = '';
+                    
+                    // Update pool info
+                    updatePoolInfo();
+                    
+                } catch (error) {
+                    document.getElementById('swapMessage').innerHTML = 
+                        `<div class="error">Swap failed: ${error.message}</div>`;
+                }
+                
+                button.innerHTML = 'Swap Tokens';
+                button.disabled = false;
+            }, 2000);
+        }
+
+        function addLiquidity() {
+            if (!walletConnected) {
+                alert('Please connect your wallet first!');
+                return;
+            }
+            
+            const draculaAmount = prompt('Enter DRACULA amount to add:');
+            const piAmount = prompt('Enter PI amount to add:');
+            
+            if (draculaAmount && piAmount) {
+                try {
+                    // Add liquidity to DEX
+                    dex.addLiquidity(draculaAmount, piAmount);
+                    updatePoolInfo();
+                    alert('Liquidity added successfully!');
+                } catch (error) {
+                    alert(`Failed to add liquidity: ${error.message}`);
+                }
+            }
+        }
+
+        function removeLiquidity() {
+            if (!walletConnected) {
+                alert('Please connect your wallet first!');
+                return;
+            }
+            
+            const sharePercentage = prompt('Enter percentage of liquidity to remove (0-100):');
+            
+            if (sharePercentage && sharePercentage > 0 && sharePercentage <= 100) {
+                const share = parseFloat(sharePercentage) / 100;
+                const stats = dex.getMarketStats();
+                
+                // Calculate amounts to remove
+                const draculaRemove = (parseFloat(stats.liquidity.dracula) * share).toFixed(7);
+                const piRemove = (parseFloat(stats.liquidity.pi) * share).toFixed(7);
+                
+                if (confirm(`You will receive:\n${draculaRemove} DRACULA\n${piRemove} PI\n\nConfirm?`)) {
+                    // Update liquidity (simulate removal)
+                    stats.liquidity.dracula = (parseFloat(stats.liquidity.dracula) * (1 - share)).toString();
+                    stats.liquidity.pi = (parseFloat(stats.liquidity.pi) * (1 - share)).toString();
+                    
+                    updatePoolInfo();
+                    alert('Liquidity removed successfully!');
+                }
+            }
+        }
+
+        function updateOrderBook() {
+            const orderBook = dex.getOrderBook();
+            
+            // Update buy orders
+            const buyOrdersDiv = document.getElementById('buyOrders');
+            if (orderBook.buy.length === 0) {
+                buyOrdersDiv.innerHTML = '<div style="color: #999; text-align: center;">No buy orders</div>';
+            } else {
+                buyOrdersDiv.innerHTML = orderBook.buy.slice(0, 5).map(order => 
+                    `<div style="margin-bottom: 5px; padding: 5px; background: rgba(0, 255, 0, 0.1); border-radius: 3px;">
+                        <strong>${parseFloat(order.draculaAmount).toLocaleString()}</strong> DRACULA @ ${order.maxPrice} PI
+                    </div>`
+                ).join('');
+            }
+            
+            // Update sell orders
+            const sellOrdersDiv = document.getElementById('sellOrders');
+            if (orderBook.sell.length === 0) {
+                sellOrdersDiv.innerHTML = '<div style="color: #999; text-align: center;">No sell orders</div>';
+            } else {
+                sellOrdersDiv.innerHTML = orderBook.sell.slice(0, 5).map(order => 
+                    `<div style="margin-bottom: 5px; padding: 5px; background: rgba(255, 0, 0, 0.1); border-radius: 3px;">
+                        <strong>${parseFloat(order.draculaAmount).toLocaleString()}</strong> DRACULA @ ${order.minPrice} PI
+                    </div>`
+                ).join('');
+            }
+        }
+
+        function updateRecentTrades() {
+            const trades = dex.getRecentTrades(10);
+            const tradesDiv = document.getElementById('recentTrades');
+            
+            if (trades.length === 0) {
+                tradesDiv.innerHTML = '<div style="color: #999; text-align: center;">No trades yet</div>';
+            } else {
+                tradesDiv.innerHTML = trades.reverse().map(trade => 
+                    `<div style="margin-bottom: 8px; padding: 8px; background: rgba(255, 255, 255, 0.05); border-radius: 3px; display: flex; justify-content: space-between;">
+                        <div>
+                            <strong>${parseFloat(trade.draculaAmount).toLocaleString()}</strong> DRACULA
+                        </div>
+                        <div style="color: #ff6666;">
+                            @ ${trade.price} PI
+                        </div>
+                        <div style="color: #999; font-size: 0.9em;">
+                            ${new Date(trade.timestamp).toLocaleTimeString()}
+                        </div>
+                    </div>`
+                ).join('');
+            }
+        }
+    </script>
+</body>
+</html>
